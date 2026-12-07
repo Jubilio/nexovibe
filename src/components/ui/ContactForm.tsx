@@ -6,7 +6,7 @@ import { leadStorageKey } from "@/lib/analytics";
 import { getInvitationPackage, type InvitationPackageId } from "@/lib/invitations";
 import { whatsappUrl } from "@/lib/contact";
 type Status = "idle" | "loading" | "success" | "error";
-export default function ContactForm({ invitationPackage }: { invitationPackage?: InvitationPackageId }) {
+export default function ContactForm({ invitationPackage, defaultService = "" }: { invitationPackage?: InvitationPackageId; defaultService?: string }) {
   const selectedInvitation = invitationPackage ? getInvitationPackage(invitationPackage) : undefined;
   const whatsapp = whatsappUrl(selectedInvitation ? `Olá, NexoVibe. Tenho interesse no pacote ${selectedInvitation.name}. Gostaria de confirmar as entregas, o prazo e o preço negociável.` : undefined);
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function ContactForm({ invitationPackage }: { invitationPackage?:
   const [form, setForm] = useState({
     name: "",
     email: "",
-    service: "",
+    service: defaultService,
     message: "",
     system: "",
     deadline: "",
@@ -84,7 +84,7 @@ export default function ContactForm({ invitationPackage }: { invitationPackage?:
           <button
             className="button button-secondary"
             onClick={() => {
-              setForm({ name: "", email: "", service: "", message: "", system: "", deadline: "" });
+              setForm({ name: "", email: "", service: defaultService, message: "", system: "", deadline: "" });
               setStatus("idle");
             }}
           >
@@ -141,9 +141,9 @@ export default function ContactForm({ invitationPackage }: { invitationPackage?:
               <option value="">Seleccione um serviço</option>
               <option>Revisão gratuita de questionário</option>
               <option>Piloto de preço fechado</option>
-              <option>Recolha de dados de campo</option>
-              <option>Mapas & análise territorial</option>
-              <option>Dashboards & relatórios de monitoria</option>
+              <option value="Recolha de dados de campo">Recolha de dados de campo</option>
+              <option value="Mapas & análise territorial">Mapas & análise territorial</option>
+              <option value="Dashboards & relatórios de monitoria">Dashboards & relatórios de monitoria</option>
               <option>Ciclo completo: recolha, mapas e monitoria</option>
               <option>Outro desafio</option>
             </select>

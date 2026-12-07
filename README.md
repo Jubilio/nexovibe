@@ -117,6 +117,9 @@ tools/                 Código independente, fora do âmbito do site
 | Rota | Conteúdo |
 |---|---|
 | `/` | Proposta de valor, três serviços, metodologia, entregáveis, projectos em destaque e pedido de proposta |
+| `/servicos/recolha-de-dados` | Recolha de dados, revisão de questionários e pedido de proposta |
+| `/servicos/mapas-e-analise-territorial` | Mapas, verificação de localizações e análise espacial |
+| `/servicos/dashboards-e-monitoria` | Indicadores, dashboards e relatórios de monitoria |
 | `/portfolio` | Catálogo de projectos com filtros por área |
 | `/portfolio/[slug]` | Três estudos de caso baseados na documentação dos projectos |
 | `/sobre` | Marca, princípios de trabalho e fundador |

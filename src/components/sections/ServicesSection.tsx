@@ -19,19 +19,22 @@ export default function ServicesSection() {
           </p>
         </div>
         <div className="services-grid">
-          {services.map((s) => (
-            <article className="service-card" key={s.num}>
-              <div className="service-top">
-                <span>{s.num}</span>
-                <span aria-hidden="true">{getIcon(s.icon)}</span>
-              </div>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
-              <ul className="service-checks">{s.checks.map((check) => <li key={check}>{check}</li>)}</ul>
-              <div className="service-tags">{s.tags.join(" / ")}</div>
-              <Link className="text-link service-example" href={s.example.href}>{s.example.label} ↗</Link>
-            </article>
-          ))}
+          {services.map((s) => {
+            const link = s.detail ?? s.example;
+            return (
+              <article className="service-card" key={s.num}>
+                <div className="service-top">
+                  <span>{s.num}</span>
+                  <span aria-hidden="true">{getIcon(s.icon)}</span>
+                </div>
+                <h3>{s.title}</h3>
+                <p>{s.desc}</p>
+                <ul className="service-checks">{s.checks.map((check) => <li key={check}>{check}</li>)}</ul>
+                <div className="service-tags">{s.tags.join(" / ")}</div>
+                <Link className="text-link service-example" href={link.href}>{link.label} <span aria-hidden="true">↗</span></Link>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
