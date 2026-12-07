@@ -826,12 +826,38 @@ h2 {
   color: #979797;
   margin-top: 8px;
 }
-.footer-links {
+.footer-contacts {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.footer-contacts a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.footer-contacts a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
   font-size: 12px; line-height: 16px;
   color: #b7b7b7;
   padding-top: 8px;
+}
+.footer-links > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 16px;
 }
 .footer-links a:hover {
   color: var(--accent);
@@ -1511,7 +1537,6 @@ h2 {
 .founder-story { border-top: 1px solid var(--border); }
 .founder-story p { max-width: 780px; margin-top: 24px; }
 .case-evidence figure { margin-top: 24px; max-width: 900px; }
-.footer-links { flex-wrap: wrap; }
 @media (max-width: 850px) { .community-grid, .training-overview, .training-gallery { grid-template-columns: 1fr; gap: 32px; } .training-overview figure, .training-gallery figure:last-child { max-width: 520px; } }
 
 /* ---------------------------------------------------------------------------
@@ -1750,15 +1775,7 @@ h2 {
 .brand-panel { border-radius: 12px; box-shadow: 0 30px 80px -35px #000000; }
 .about-principles .service-card { transition: background .3s var(--ease); }
 
-/* Footer: links in tidy columns instead of one crowded row. */
 .site-footer { border-top: 1px solid var(--border-soft); padding: 48px 0 40px; }
-.footer-links {
-  display: grid;
-  grid-template-rows: repeat(3, auto);
-  grid-auto-flow: column;
-  gap: 16px 48px;
-  padding-top: 8px;
-}
 .footer-links a { transition: color .3s var(--ease); }
 .copyright {
   margin-top: 16px;
@@ -1774,7 +1791,7 @@ h2 {
   .expertise-section .service-card:first-child,
   .expertise-section .service-card:last-child { padding: 32px 24px; }
   .expertise-section .service-card::after { left: 22px; }
-  .footer-links { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+  .footer-links { gap: 16px 24px; }
   .process-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 @media (hover: none) {
@@ -1801,7 +1818,7 @@ main { overflow-x: clip; }
   .mobile-nav:not([hidden]) { top: 73px; }
 }
 @media (pointer: coarse) {
-  .footer-links { row-gap: 0; }
+  .footer-links > div { row-gap: 0; }
   .footer-links a,
   .hero-baseline a,
   .direct-contact > a:not(.button),
