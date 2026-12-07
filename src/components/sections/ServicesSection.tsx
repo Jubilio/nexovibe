@@ -29,7 +29,11 @@ export default function ServicesSection() {
               <p>{s.desc}</p>
               <ul className="service-checks">{s.checks.map((check) => <li key={check}>{check}</li>)}</ul>
               <div className="service-tags">{s.tags.join(" / ")}</div>
-              <Link className="text-link service-example" href={s.example.href}>{s.example.label} ↗</Link>
+              {s.href ? (
+                <Link className="text-link service-example" href={s.href}>Ver serviço de recolha de dados ↗</Link>
+              ) : (
+                <Link className="text-link service-example" href={s.example.href}>{s.example.label} ↗</Link>
+              )}
             </article>
           ))}
         </div>

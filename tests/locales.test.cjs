@@ -31,6 +31,17 @@ test('Language metadata and detail links preserve the matching page',()=>{
   const card=read('src/generated/en/components/ui/ProjectCard.tsx');assert.match(card,/\/en\/portfolio\/\$\{project.caseStudy\}/);
   assert.match(read('src/generated/en/components/ui/Navbar.tsx'),/href="\/en"/);
 });
+test('English field data page links to the corresponding service and prefills the translated form',()=>{
+  const page=read('src/app/en/servicos/recolha-de-dados/page.tsx');
+  assert.match(page,/localeAlternates\("\/en\/servicos\/recolha-de-dados"\)/);
+  assert.match(page,/href="\/en\/#revisao"/);
+  assert.match(page,/href="\/en\/portfolio\/xlsform-translator"/);
+  const service="Field data collection";
+  assert.ok(page.includes('defaultService='+JSON.stringify(service)));
+  const form=read('src/generated/en/components/ui/ContactForm.tsx');
+  assert.ok(form.includes('<option> '+service+' </option>'));
+  assert.match(form,/service: defaultService/);
+});
 test('English commercial components contain no untranslated catalog entries',()=>{
   const catalog=JSON.parse(read('locales/en.json'));
   const paths=[];function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=dir+'/'+e.name;if(e.isDirectory())walk(p);else if(/\.tsx?$/.test(p))paths.push(p);}}
