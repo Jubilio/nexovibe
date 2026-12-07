@@ -31,16 +31,29 @@ test('Language metadata and detail links preserve the matching page',()=>{
   const card=read('src/generated/en/components/ui/ProjectCard.tsx');assert.match(card,/\/en\/portfolio\/\$\{project.caseStudy\}/);
   assert.match(read('src/generated/en/components/ui/Navbar.tsx'),/href="\/en"/);
 });
-test('English field data page links to the corresponding service and prefills the translated form',()=>{
-  const page=read('src/app/en/servicos/recolha-de-dados/page.tsx');
-  assert.match(page,/localeAlternates\("\/en\/servicos\/recolha-de-dados"\)/);
-  assert.match(page,/href="\/en\/#revisao"/);
-  assert.match(page,/href="\/en\/portfolio\/xlsform-translator"/);
-  const service="Field data collection";
-  assert.ok(page.includes('defaultService='+JSON.stringify(service)));
-  const form=read('src/generated/en/components/ui/ContactForm.tsx');
-  assert.ok(form.includes('<option> '+service+' </option>'));
-  assert.match(form,/service: defaultService/);
+test('Priority service pages preserve links and preselect the service in both languages',()=>{
+  const servicePages=[
+    ["/servicos/recolha-de-dados","Recolha de dados de campo","Field data collection","/#revisao","/portfolio/xlsform-translator"],
+    ["/servicos/mapas-e-analise-territorial","Mapas & análise territorial","Maps & territorial analysis","/portfolio/geoclick-capture"],
+    ["/servicos/dashboards-e-monitoria","Dashboards & relatórios de monitoria","Monitoring dashboards & reports","/#comecar"],
+  ];
+  for(const [prefix,app,source] of [["","src/app/(pt)","src"],["/en","src/app/en","src/generated/en"]]){
+    const {services}=moduleOf(source+'/lib/data.ts');
+    const form=read(source+'/components/ui/ContactForm.tsx');
+    const layout=read(source+'/components/sections/ServicePage.tsx');
+    assert.match(layout,/defaultService=\{service\}/);
+    assert.match(form,/service: defaultService/);
+    for(const [path,pt,en,...examples] of servicePages){
+      const page=read(app+path+'/page.tsx');
+      const route=prefix+path;
+      const service=prefix ? en : pt;
+      assert.ok(page.includes('localeAlternates('+JSON.stringify(route)+')'),route);
+      assert.ok(page.includes('service='+JSON.stringify(service)),route);
+      assert.ok(services.some(item=>item.detail?.href===route && item.title===service),route);
+      assert.ok(form.includes('<option>'+(prefix ? ' '+service+' ' : service)+'</option>'),service);
+      for(const example of examples)assert.ok(page.includes('href='+JSON.stringify(prefix+example)),route);
+    }
+  }
 });
 test('English commercial components contain no untranslated catalog entries',()=>{
   const catalog=JSON.parse(read('locales/en.json'));
