@@ -141,9 +141,9 @@ export default function ContactForm({ invitationPackage, defaultService = "" }: 
               <option value="">Seleccione um serviço</option>
               <option>Revisão gratuita de questionário</option>
               <option>Piloto de preço fechado</option>
-              <option>Recolha de dados de campo</option>
-              <option>Mapas & análise territorial</option>
-              <option>Dashboards & relatórios de monitoria</option>
+              <option value="Recolha de dados de campo">Recolha de dados de campo</option>
+              <option value="Mapas & análise territorial">Mapas & análise territorial</option>
+              <option value="Dashboards & relatórios de monitoria">Dashboards & relatórios de monitoria</option>
               <option>Ciclo completo: recolha, mapas e monitoria</option>
               <option>Outro desafio</option>
             </select>

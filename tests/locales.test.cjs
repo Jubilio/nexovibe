@@ -50,7 +50,7 @@ test('Priority service pages preserve links and preselect the service in both la
       assert.ok(page.includes('localeAlternates('+JSON.stringify(route)+')'),route);
       assert.ok(page.includes('service='+JSON.stringify(service)),route);
       assert.ok(services.some(item=>item.detail?.href===route && item.title===service),route);
-      assert.ok(form.includes('<option>'+(prefix ? ' '+service+' ' : service)+'</option>'),service);
+      assert.ok(form.includes('<option value='+JSON.stringify(service)+'>'),service);
       for(const example of examples)assert.ok(page.includes('href='+JSON.stringify(prefix+example)),route);
     }
   }
