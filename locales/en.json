@@ -713,5 +713,12 @@
   "Ver serviço de dashboards e monitoria": "Explore the dashboard and monitoring service",
   "Contactos e GitHub": "Contact and GitHub",
   "Enviar email": "Send an email",
-  "Navegação no rodapé": "Footer navigation"
+  "Navegação no rodapé": "Footer navigation",
+  "Verifique os campos do formulário.": "Check the form fields and try again.",
+  "Seleccione um pacote válido.": "Select a valid invitation package.",
+  "Abra o formulário no site da NexoVibe.": "Open the form on the NexoVibe website.",
+  "A mensagem é demasiado longa.": "The message is too long.",
+  "Formato de pedido inválido.": "Invalid request format.",
+  "Pedido inválido. Reveja os dados.": "Invalid request. Check your details.",
+  "Verifique a recepção antes de tentar novamente.": "Check for delivery before trying again."
 }

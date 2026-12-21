@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useState } from "react";
-import { consentOpenEvent, consentStorageKey, gaMeasurementId, trackEvent } from "@/lib/analytics";
+import { consentOpenEvent, consentStorageKey, gaMeasurementId, setMeasurementConsent, trackEvent } from "@/lib/analytics";
 type Consent = "granted" | "denied" | "unknown";
 function readConsent(): Consent {
   try {
@@ -19,6 +19,7 @@ export default function Analytics() {
   useEffect(() => {
     if (!gaMeasurementId) return;
     const current = readConsent();
+    setMeasurementConsent(current === "granted");
     setConsent(current);
     setOpen(current === "unknown");
     const reopen = () => setOpen(true);
@@ -40,6 +41,7 @@ export default function Analytics() {
   }, [consent]);
   if (!gaMeasurementId || consent === null) return null;
   const choose = (value: "granted" | "denied") => {
+    setMeasurementConsent(value === "granted");
     try { localStorage.setItem(consentStorageKey, value); } catch { /* storage blocked: the choice lasts for this page */ }
     // Withdrawing consent needs a reload so the already loaded script stops.
     if (value === "denied" && consent === "granted") window.location.reload();
@@ -51,9 +53,6 @@ export default function Analytics() {
       {consent === "granted" && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} strategy="afterInteractive" />
-          <Script id="ga-init" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${gaMeasurementId}');`}
-          </Script>
         </>
       )}
       {open && (

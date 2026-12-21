@@ -144,3 +144,11 @@ test('contact route uses Brevo safely and reports delivery acceptance accurately
     }
   }
 });
+
+test('contact API provides stable validation codes for localised messages',async()=>{
+  for(const [body,code] of [[{...valid,email:'invalid'},'INVALID_FIELDS'],[{...valid,invitationPackage:'missing'},'INVALID_PACKAGE']]){
+    const response=await POST(request(body));
+    assert.equal(response.status,400);
+    assert.equal((await response.json()).code,code);
+  }
+});

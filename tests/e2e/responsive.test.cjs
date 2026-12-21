@@ -18,7 +18,8 @@ for(const width of widths) test(`no page scrolls sideways at ${width}px`,async()
   const page=await context.newPage();
   const wide=[];
   for(const path of pages){
-    await page.goto(base+path,{waitUntil:'networkidle'});
+    const response=await page.goto(base+path,{waitUntil:'networkidle'});
+    assert.equal(response.status(),200,path);
     const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
     if(scrollWidth>width) wide.push(`${path} (${scrollWidth}px)`);
   }
@@ -38,4 +39,56 @@ test('mobile menu opens, closes on Escape and on a tap outside',async()=>{
   await page.mouse.click(200,700);
   assert.equal(await menu.isHidden(),true);
   await context.close();
+});
+
+test('language links retain query and fragment in both directions', async()=>{
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  try {
+    const suffix='?utm_source=test#contacto';
+    await page.goto(base+'/'+suffix,{waitUntil:'networkidle'});
+    for(const [lang,path] of [['en','/en'],['pt-MZ','/']]){
+      await page.locator('.language-switch a[lang="'+lang+'"]:visible').first().click();
+      await page.waitForURL(base+path+suffix,{waitUntil:'networkidle',timeout:8000});
+    }
+  } finally { await page.close(); }
+});
+test('English form explains invalid fields and redirects only on confirmation',async()=>{
+  const page=await browser.newPage();
+  try {
+    let calls=0;
+    await page.route('**/api/contact',route=>route.fulfill(++calls===1
+      ? {status:400,json:{code:'INVALID_FIELDS',error:'Verifique os campos do formulário.'}}
+      : {status:200,json:{ok:true}}));
+    await page.goto(base+'/en',{waitUntil:'networkidle'});
+    await page.fill('#contact-name','Visitor');
+    await page.fill('#contact-email','visitor@example.org');
+    await page.fill('#contact-message','Test request');
+    const submit=page.locator('.contact-form-panel button[type=submit]');
+    await submit.click();
+    await page.getByText('Check the form fields and try again.',{exact:false}).first().waitFor({timeout:5000});
+    await submit.click();
+    await page.waitForURL(base+'/en/obrigado',{timeout:8000});
+    assert.equal(calls,2);
+  } finally { await page.close(); }
+});
+
+test('mobile home has labelled form controls and reports rendering metrics',async t=>{
+  const page=await browser.newPage({viewport:{width:390,height:844}, reducedMotion:'reduce'});
+  try {
+    await page.addInitScript(()=>{
+      window.metrics={lcp:0,layoutShift:0};
+      new PerformanceObserver(list=>{
+        for(const entry of list.getEntries()) window.metrics.lcp=Math.round(entry.startTime);
+      }).observe({type:'largest-contentful-paint',buffered:true});
+      new PerformanceObserver(list=>{
+        for(const entry of list.getEntries()) if(!entry.hadRecentInput) window.metrics.layoutShift+=entry.value;
+      }).observe({type:'layout-shift',buffered:true});
+    });
+    await page.goto(base+'/',{waitUntil:'networkidle'});
+    assert.equal(await page.locator('h1').count(),1);
+    const missing=await page.locator('.contact-form-panel :is(input,textarea,select):visible')
+      .evaluateAll(nodes=>nodes.filter(el=>!el.labels?.length && !el.getAttribute('aria-label')).map(el=>el.id));
+    assert.deepEqual(missing,[]);
+    t.diagnostic(JSON.stringify(await page.evaluate(()=>window.metrics)));
+  } finally {await page.close();}
 });

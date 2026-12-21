@@ -29,14 +29,15 @@ export async function POST(req: NextRequest) {
   try {
     body = await readContactInput(req);
   } catch (error) {
-    return NextResponse.json({ error: error instanceof ContactInputError ? error.message : "Pedido inválido." }, { status: error instanceof ContactInputError ? error.status : 400 });
+    const code = error instanceof ContactInputError ? "INPUT_" + error.status : "INPUT_400";
+    return NextResponse.json({ code, error: error instanceof ContactInputError ? error.message : "Pedido inválido." }, { status: error instanceof ContactInputError ? error.status : 400 });
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
+    return NextResponse.json({ code: "INPUT_400", error: "Pedido inválido." }, { status: 400 });
   }
   const fields = body as Record<string, unknown>;
   if (fields.website !== undefined && (typeof fields.website !== "string" || fields.website.trim())) {
-    return NextResponse.json({ error: "Não foi possível validar o pedido." }, { status: 400 });
+    return NextResponse.json({ code: "INPUT_400", error: "Não foi possível validar o pedido." }, { status: 400 });
   }
   if (
     typeof fields.name !== "string" ||
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
     (fields.service !== undefined && typeof fields.service !== "string")
   ) {
     return NextResponse.json(
-      { error: "Campos obrigatórios em falta ou inválidos." },
+      { code: "INVALID_FIELDS", error: "Campos obrigatórios em falta ou inválidos." },
       { status: 400 },
     );
   }
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
     /[\r\n]/.test(name + email + service)
   ) {
     return NextResponse.json(
-      { error: "Verifique os campos do formulário." },
+      { code: "INVALID_FIELDS", error: "Verifique os campos do formulário." },
       { status: 400 },
     );
   }
@@ -74,10 +75,10 @@ export async function POST(req: NextRequest) {
   let invitationSummary = "";
   if (fields.invitationPackage !== undefined) {
     if (typeof fields.invitationPackage !== "string") {
-      return NextResponse.json({ error: "Pacote de convite inválido." }, { status: 400 });
+      return NextResponse.json({ code: "INVALID_PACKAGE", error: "Pacote de convite inválido." }, { status: 400 });
     }
     const summary = invitationQuoteSummary(fields.invitationPackage);
-    if (!summary) return NextResponse.json({ error: "Pacote de convite inválido." }, { status: 400 });
+    if (!summary) return NextResponse.json({ code: "INVALID_PACKAGE", error: "Pacote de convite inválido." }, { status: 400 });
     invitationSummary = `\n\nPedido de convite\n${summary}`;
   }
 

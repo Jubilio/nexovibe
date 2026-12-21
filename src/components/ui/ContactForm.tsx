@@ -1,77 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { leadStorageKey } from "@/lib/analytics";
-import { getInvitationPackage, type InvitationPackageId } from "@/lib/invitations";
+import type { InvitationPackageId } from "@/lib/invitations";
 import { whatsappUrl } from "@/lib/contact";
-type Status = "idle" | "loading" | "success" | "error";
+import { useContactForm } from "@/components/contact/useContactForm";
 export default function ContactForm({ invitationPackage, defaultService = "" }: { invitationPackage?: InvitationPackageId; defaultService?: string }) {
-  const selectedInvitation = invitationPackage ? getInvitationPackage(invitationPackage) : undefined;
+  const { status, errorMessage, errorCode, form, set, submit, website, reset, selectedInvitation } =
+    useContactForm(invitationPackage, defaultService);
   const whatsapp = whatsappUrl(selectedInvitation ? `Olá, NexoVibe. Tenho interesse no pacote ${selectedInvitation.name}. Gostaria de confirmar as entregas, o prazo e o preço negociável.` : undefined);
-  const router = useRouter();
-  const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [errorCode, setErrorCode] = useState("");
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    service: defaultService,
-    message: "",
-    system: "",
-    deadline: "",
-  });
-  const pending = useRef(false);
-  const website = useRef<HTMLInputElement>(null);
-  const set =
-    (key: keyof typeof form) =>
-    (
-      event: React.ChangeEvent<
-        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-      >,
-    ) =>
-      setForm((f) => ({ ...f, [key]: event.target.value }));
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (pending.current) return;
-    setErrorMessage("");
-    setErrorCode("");
-    if (!form.name.trim() || !form.message.trim()) {
-      setErrorMessage("Preencha o nome e a mensagem antes de enviar.");
-      setStatus("error");
-      return;
-    }
-    pending.current = true;
-    setStatus("loading");
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ website: website.current?.value || "", name: form.name, email: form.email, service: selectedInvitation ? `Convites — ${selectedInvitation.name}` : form.service, ...(selectedInvitation ? { invitationPackage: selectedInvitation.id } : {}), message: `${selectedInvitation ? "Tipo de evento / convidados" : "Projecto"}: ${form.system.trim() || "Não especificado"}\n${selectedInvitation ? "Data do evento / entrega" : "Prazo pretendido"}: ${form.deadline.trim() || "A definir"}\n\n${form.message.trim()}` }),
-        signal: controller.signal,
-      });
-      const result = await res.json().catch(() => null);
-      if (res.ok && result?.ok === true) {
-        setStatus("success");
-        // The thank-you page records the conversion once, only after a confirmed send.
-        try { sessionStorage.setItem(leadStorageKey, selectedInvitation ? "convites" : form.service || "geral"); } catch { /* storage blocked */ }
-        router.push("/obrigado");
-      } else {
-        setErrorMessage(res.status === 429 ? "Recebemos vários pedidos desta ligação. Aguarde um minuto antes de tentar novamente." : typeof result?.error === "string" ? result.error : "Não foi possível confirmar o envio. Tente novamente mais tarde.");
-        setErrorCode(typeof result?.code === "string" && /^EMAIL_[A-Z_]+$/.test(result.code) ? result.code : `HTTP_${res.status}`);
-        setStatus("error");
-      }
-    } catch {
-      setErrorMessage("Não foi possível confirmar o envio. Verifique a ligação e a recepção antes de tentar novamente.");
-      setErrorCode("EMAIL_CONNECTION");
-      setStatus("error");
-    } finally {
-      clearTimeout(timeout);
-      pending.current = false;
-    }
-  };
   return (
     <div className="contact-form-panel">
       {status === "success" ? (
@@ -83,10 +18,7 @@ export default function ContactForm({ invitationPackage, defaultService = "" }: 
           </p>
           <button
             className="button button-secondary"
-            onClick={() => {
-              setForm({ name: "", email: "", service: defaultService, message: "", system: "", deadline: "" });
-              setStatus("idle");
-            }}
+            onClick={reset}
           >
             Enviar outra mensagem
           </button>
