@@ -1,0 +1,120 @@
+name: NexoVibe production 2026-12-25
+on:
+  schedule:
+    # Warm up at 08:45 Maputo, with a backup trigger at 09:00 (UTC+2).
+    - cron: '45 6 25 12 *'
+    - cron: '0 7 25 12 *'
+  workflow_dispatch: {} # Rehearsal only, never deploys.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexovibe-christmas-2026
+  cancel-in-progress: false
+
+jobs:
+  window:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      release: ${{ steps.clock.outputs.release }}
+    steps:
+      - id: clock
+        shell: bash
+        run: |
+          set -eu
+          if [[ "$GITHUB_EVENT_NAME" != schedule || $(date -u +%F) != 2026-12-25 ]]; then
+            echo "No deployment outside the scheduled date."
+            exit 0
+          fi
+          delay=$(( $(date -u -d '2026-12-25 07:00:00 UTC' +%s) - $(date -u +%s) ))
+          if (( delay > 0 )); then sleep "$delay"; fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: window
+    if: needs.window.outputs.release == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.trigger.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - id: trigger
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 023113505af44c8d5fccd1c159be8485fe5a1130 HEAD
+          marker=public/release-2026-12-25.txt
+          if git ls-files --error-unmatch "$marker" >/dev/null 2>&1; then
+            echo "Release already triggered. No second push."
+            exit 0
+          fi
+          revision=$(git rev-parse HEAD)
+          echo "$revision" > "$marker"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$marker"
+          git commit -m "Publish NexoVibe release for 2026-12-25"
+          git push origin HEAD:main
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "Netlify release commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    needs: publish
+    if: needs.publish.outputs.revision != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.publish.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for this release on the production domain
+        timeout-minutes: 25
+        env:
+          REVISION: ${{ needs.publish.outputs.revision }}
+        run: |
+          for attempt in {1..60}; do
+            actual=$(curl -fsS --max-time 8 "https://nexovibe.netlify.app/release-2026-12-25.txt?check=$attempt" || true)
+            if [[ "$actual" == "$REVISION" ]]; then
+              echo "Confirmed https://nexovibe.netlify.app/ at $REVISION" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Release missing. Check Netlify credits and build logs."
+          exit 1
+      - name: Run seven browser tests and one contact API check
+        env:
+          NEXOVIBE_PRODUCTION_TEST: '1'
+        run: |
+          set -o pipefail
+          npm run test:responsive | tee -a "$GITHUB_STEP_SUMMARY"
+
+  rehearsal:
+    needs: window
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node --check tests/e2e/responsive.test.cjs

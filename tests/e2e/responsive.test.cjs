@@ -3,13 +3,16 @@ const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const {chromium}=require('playwright');
-const port=3107, base=`http://localhost:${port}`;
+const production=process.env.NEXOVIBE_PRODUCTION_TEST === '1';
+const port=3107, base=production ? 'https://nexovibe.netlify.app' : `http://localhost:${port}`;
 const pages=['/','/sobre','/portfolio','/portfolio/xlsform-translator','/formacao','/convites','/privacidade','/relatorio-exemplo','/xlsform-translator/user-guide','/en','/en/portfolio','/en/convites'];
 const widths=[360,768,1440];
 let server, browser;
 before(async()=>{
+  if(!production){
   server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p',String(port)],{stdio:'ignore'});
   for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{} await new Promise(r=>setTimeout(r,500));}
+  }
   browser=await chromium.launch();
 });
 after(async()=>{await browser?.close();server?.kill();});
@@ -20,6 +23,7 @@ for(const width of widths) test(`no page scrolls sideways at ${width}px`,async()
   for(const path of pages){
     const response=await page.goto(base+path,{waitUntil:'networkidle'});
     assert.equal(response.status(),200,path);
+    assert.ok(await page.locator('main').count(),path);
     const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
     if(scrollWidth>width) wide.push(`${path} (${scrollWidth}px)`);
   }
@@ -48,7 +52,7 @@ test('language links retain query and fragment in both directions', async()=>{
     await page.goto(base+'/'+suffix,{waitUntil:'networkidle'});
     for(const [lang,path] of [['en','/en'],['pt-MZ','/']]){
       await page.locator('.language-switch a[lang="'+lang+'"]:visible').first().click();
-      await page.waitForURL(base+path+suffix,{waitUntil:'networkidle',timeout:8000});
+      await page.waitForURL(base+path+suffix,{waitUntil:'networkidle',timeout:production ? 30000 : 8000});
     }
   } finally { await page.close(); }
 });
@@ -67,7 +71,7 @@ test('English form explains invalid fields and redirects only on confirmation',a
     await submit.click();
     await page.getByText('Check the form fields and try again.',{exact:false}).first().waitFor({timeout:5000});
     await submit.click();
-    await page.waitForURL(base+'/en/obrigado',{timeout:8000});
+    await page.waitForURL(base+'/en/obrigado',{timeout:production ? 30000 : 8000});
     assert.equal(calls,2);
   } finally { await page.close(); }
 });
@@ -91,4 +95,13 @@ test('mobile home has labelled form controls and reports rendering metrics',asyn
     assert.deepEqual(missing,[]);
     t.diagnostic(JSON.stringify(await page.evaluate(()=>window.metrics)));
   } finally {await page.close();}
+});
+
+if(production) test('production contact API rejects empty submissions without sending mail',async()=>{
+  const response=await fetch(base+'/api/contact',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
+    headers:{'Content-Type':'application/json',Origin:base},body:'{}'
+  });
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).code,'INVALID_FIELDS');
 });
