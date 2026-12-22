@@ -15,21 +15,27 @@ import CommunitySection from "@/components/sections/CommunitySection";
 import CTASection from "@/components/sections/CTASection";
 import FAQSection from "@/components/sections/FAQSection";
 import ProofSection from "@/components/sections/ProofSection";
-import TaglineSection from "@/components/sections/TaglineSection";
+import Link from "next/link";
 export default function HomePage() {
   return (
     <>
       <Navbar active="/" />
-      <main id="main-content">
+      <main id="main-content" className="nv-home">
         <HeroSection />
+        <div className="nv-facts container">
+          <Link href="/formacao"><strong>2</strong> Plugins QGIS próprios</Link>
+          <a href="#revisao"><strong>48 h</strong> Revisão gratuita de XLSForm</a>
+          <a href="#contacto"><strong>1</strong> Dia útil para responder</a>
+        </div>
         <ServicesSection />
-        <TaglineSection />
-        <StartSection />
-        <ProcessSection />
-        <DeliverablesSection />
         <ProjectsSection />
         <ProofSection />
-        <CommunitySection />
+        <ProcessSection />
+        <div className="nv-more container">
+          <details id="entregaveis"><summary>O que recebe</summary><DeliverablesSection /></details>
+          <details><summary>Formação e ferramentas QGIS</summary><CommunitySection /></details>
+        </div>
+        <StartSection />
         <FAQSection />
         <CTASection />
       </main>

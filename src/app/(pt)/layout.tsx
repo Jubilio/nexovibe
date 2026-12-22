@@ -8,6 +8,7 @@ import MobileCta from "@/components/ui/MobileCta";
 import JsonLd from "@/components/ui/JsonLd";
 import { contactEmail, contactPhone } from "@/lib/contact";
 import "../globals.css";
+import "@/app/nexovibe.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nexovibe.netlify.app"),

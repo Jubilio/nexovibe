@@ -1,4 +1,5 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { Component, type ReactNode } from 'react'
 
@@ -14,6 +15,8 @@ class SilentBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 export default function Background3D() {
+  const route = usePathname()
+  if (route === "/" || route === "/en") return null
   return (
     <div className="bg-3d" aria-hidden="true">
       <div className="bg-3d-fallback" />

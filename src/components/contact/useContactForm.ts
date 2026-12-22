@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { getInvitationPackage, type InvitationPackageId } from "@/lib/invitations";
 type Status = "idle" | "loading" | "success" | "error";
@@ -18,6 +18,18 @@ export function useContactForm(invitationPackage: InvitationPackageId | undefine
     system: "",
     deadline: "",
   });
+  useEffect(() => {
+    if (defaultService || invitationPackage) return;
+    const offers = document.querySelectorAll<HTMLAnchorElement>("#comecar a[data-offer]");
+    function chooseOffer(event: MouseEvent) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const offer = (event.currentTarget as HTMLAnchorElement).dataset.offer;
+      const service = offer === "review" ? "Revisão gratuita de questionário" : "Piloto de preço fechado";
+      setForm(previous => ({ ...previous, service }));
+    }
+    offers.forEach(link => link.addEventListener("click", chooseOffer));
+    return () => offers.forEach(link => link.removeEventListener("click", chooseOffer));
+  }, [defaultService, invitationPackage]);
   const pending = useRef(false);
   const website = useRef<HTMLInputElement>(null);
   const set =

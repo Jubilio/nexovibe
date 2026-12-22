@@ -80,10 +80,13 @@ export default function ContactForm({ invitationPackage, defaultService = "" }: 
               <option>Outro desafio</option>
             </select>
           </label>}
+          <details className="nv-options" open={selectedInvitation ? true : undefined}>
+            <summary>Detalhes adicionais</summary>
           <div className="form-row">
             <label htmlFor="contact-system">{selectedInvitation ? "Tipo de evento e número de convidados" : "Projecto ou sistema"} <span className="optional">(opcional)</span><input id="contact-system" name="system" maxLength={300} value={form.system} onChange={set("system")} placeholder={selectedInvitation ? "Ex.: casamento, 150 convidados" : "Ex.: estudo de base, mapa de cobertura ou dashboard"} /></label>
             <label htmlFor="contact-deadline">{selectedInvitation ? "Data do evento e entrega pretendida" : "Prazo pretendido"} <span className="optional">(opcional)</span><input id="contact-deadline" name="deadline" maxLength={100} value={form.deadline} onChange={set("deadline")} placeholder={selectedInvitation ? "Ex.: evento em Fevereiro, entrega em Janeiro" : "Ex.: antes do lançamento em Novembro"} /></label>
           </div>
+          </details>
           <label htmlFor="contact-message">
             {selectedInvitation ? "Conta-nos a tua ideia" : "Como podemos ajudar?"}
             <textarea

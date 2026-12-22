@@ -105,3 +105,39 @@ if(production) test('production contact API rejects empty submissions without se
   assert.equal(response.status,400);
   assert.equal((await response.json()).code,'INVALID_FIELDS');
 });
+
+if (!production) for (const prefix of ['', '/en']) test('NexoVibe 2.0 interactions '+(prefix || '/'), async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try {
+    await page.goto(base+prefix+'/',{waitUntil:'networkidle'});
+    assert.equal((await page.locator('#hero-title').innerText()).trim().split('\n')[0].trim(),prefix?'Field data.':'Dados de campo.');
+    assert.equal(await page.locator('.nv-geo img').evaluate(el=>el.naturalWidth>0),true);
+    for(const [city,total] of [['Beira','348'],['Maputo','488'],['Pemba','412']]){
+      const pin=page.getByRole('button',{name:city,exact:true});
+      await pin.click({timeout:6000});
+      assert.equal(await pin.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('.nv-reading strong').first().innerText(),total);
+    }
+    const links=await page.locator('.nv-service h3 a').evaluateAll(nodes=>nodes.map(a=>a.pathname));
+    assert.equal(links.length,4);
+    assert.ok(links.every(path=>path.startsWith(prefix+'/servicos/')||path.startsWith(prefix+'/portfolio/')));
+    const filter=page.locator('.project-filters button').nth(2);
+    await filter.click();
+    assert.equal(await filter.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.project-card').count(),2);
+    await page.locator('#perguntas summary').first().click();
+    assert.ok(await page.locator('#perguntas details[open] p').first().isVisible());
+    await page.locator('[data-offer=review]').click();
+    assert.equal(await page.locator('#contact-service').evaluate(el=>el.selectedIndex),1);
+    await page.locator('[data-offer=pilot]').click();
+    assert.equal(await page.locator('#contact-service').evaluate(el=>el.selectedIndex),2);
+    const toggle=page.locator('.nv-options summary');
+    const deadline=page.locator('#contact-deadline');
+    assert.ok(await deadline.isHidden());
+    await toggle.click();
+    await deadline.fill('2027');
+    await toggle.click();
+    await toggle.click();
+    assert.equal(await deadline.inputValue(),'2027');
+  } finally {await page.close();}
+});
