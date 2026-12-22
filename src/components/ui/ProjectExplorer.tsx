@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { categories, Category, projects } from "@/lib/data";
 import ProjectCard from "./ProjectCard";
+// Only the portfolio page shows cards near the top, so only there are the first two images loaded eagerly.
 export default function ProjectExplorer({ compact = false }: { compact?: boolean }) {
   const [category, setCategory] = useState<Category>("Todos");
   const filtered = projects.filter(
@@ -37,11 +38,11 @@ export default function ProjectExplorer({ compact = false }: { compact?: boolean
         {category === "Todos" ? "Todas as áreas" : category}
       </p>
       <div className="projects-grid portfolio-grid">
-        {visible.map((project) => (
+        {visible.map((project, i) => (
           <ProjectCard
             key={project.id}
             project={project}
-            index={projects.indexOf(project)}
+            eager={!compact && i < 2}
             headingLevel={compact ? "h3" : "h2"}
           />
         ))}

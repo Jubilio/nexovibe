@@ -79,7 +79,6 @@ body:has(.nv-home) {
 .nv-more .section {padding:24px 0;width:100%}
 .nv-home #perguntas {display:grid;grid-template-columns:1fr 2fr;gap:32px;padding-top:16px}
 .nv-home #perguntas .text-link {margin-bottom:16px}
-.nv-home .start-grid article {padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
 .nv-home .contact-section {padding-block:64px}
 .nv-home .contact-form-panel {background:#101d27;border:1px solid #304453;border-radius:16px}
 .nv-options {border-block:1px solid var(--border)}
@@ -142,8 +141,31 @@ body:has(.nv-home) .language-switch a[aria-current=page] {background:var(--accen
   .nv-home .project-filters button {font-size:13px;padding:8px 12px}
   .nv-home .process-grid {grid-template-columns:1fr;gap:0}
   .nv-home .process-grid article {padding:16px 0}
-  .nv-home .start-grid article {padding:16px}
   .nv-home #perguntas {gap:8px}
   .nv-home .contact-section {padding-block:40px}
   .nv-home .contact-form-panel {padding:16px}
+}
+
+/* Fixed-price pilot: the only mint band on the home page, so the offer stands out. */
+.pilot-band {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start;padding:48px;border-radius:20px;background:var(--accent,#64f5c4);color:#05221c}
+.pilot-copy {display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.pilot-band .start-label {color:#05221c;font-weight:600}
+.pilot-band h3 {margin:0;font-size:clamp(28px,3vw,44px);line-height:1.1;letter-spacing:-.04em;font-weight:600;max-width:18ch}
+.pilot-band p {margin:0;color:#0b3a30;font-size:16px;line-height:24px;max-width:65ch}
+.nv-home .pilot-band .pilot-button {margin-top:8px;background:#05221c;color:#f1f7fa;border:1px solid #05221c}
+.nv-home .pilot-band .pilot-button:focus-visible {outline-color:#05221c}
+.pilot-includes-title {font-weight:600}
+.pilot-band .pilot-includes p.pilot-includes-title {color:#05221c;font-size:14px;line-height:20px;margin-bottom:12px}
+.pilot-includes ul {list-style:none;margin:0 0 24px;padding:0;border-top:1px solid #05221c33}
+.pilot-includes li {padding:12px 0 12px 28px;border-bottom:1px solid #05221c33;font-size:16px;line-height:24px;position:relative}
+.pilot-includes li::before {content:"";position:absolute;left:4px;top:19px;width:12px;height:6px;border-left:2px solid #05221c;border-bottom:2px solid #05221c;transform:rotate(-45deg)}
+.pilot-band .start-guarantee {border:1px solid #05221c55;border-radius:8px;padding:12px 16px;font-size:14px;line-height:20px}
+.review-row {scroll-margin-top:96px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:16px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.review-row > div {display:flex;flex-direction:column;gap:8px}
+.review-row h3 {margin:0;font-size:20px;line-height:28px}
+.review-row p {margin:0;font-size:14px;line-height:20px;color:var(--muted);max-width:65ch}
+.review-row .button {flex-shrink:0}
+@media (max-width:850px){
+  .pilot-band {grid-template-columns:1fr;gap:32px;padding:24px}
+  .review-row {flex-direction:column;align-items:flex-start;padding:16px}
 }

@@ -1810,7 +1810,17 @@ h2 {
 @media (max-width: 759px) {
   .bg-3d-veil { background: #000000b3; }
 }
-@media print { .bg-3d { display: none; } }
+@media print { .bg-3d, .motion-toggle { display: none; } }
+/* Pause control for the animated background (WCAG 2.2.2). Sits under the mobile contact bar and the consent banner. */
+.motion-toggle {
+  position: fixed; z-index: 40; left: 16px; bottom: 16px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: 8px; background: #181818e6; color: var(--muted);
+  font-size: 12px; line-height: 16px; cursor: pointer; backdrop-filter: blur(8px);
+}
+.motion-toggle:hover { color: var(--text); }
+.motion-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 640px) { .motion-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .motion-toggle { width: 44px; justify-content: center; padding: 0; } }
 
 /* Responsive safeguards: no sideways scroll, and comfortable touch targets. */
 main { overflow-x: clip; }
@@ -1831,25 +1841,9 @@ main { overflow-x: clip; }
 
 /* Start options: free questionnaire review and fixed-price pilot. */
 .hero-proof { margin-top: 24px; font-size: 14px; line-height: 20px; color: var(--muted); }
-.start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.start-grid article {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 32px 32px;
-  border: 1px solid #ffffff12;
-  border-radius: 12px;
-  background: #181818;
-  scroll-margin-top: 96px;
-}
-.start-grid h3 { font-size: 20px; line-height: 28px; margin: 0; }
-.start-grid p { font-size: 14px; line-height: 20px; color: var(--muted); margin: 0; }
-.start-grid .button { margin-top: auto; }
 .start-label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--accent); }
 .start-guarantee { border: 1px solid #8be6c84d; border-radius: 8px; padding: 8px 12px; }
 .form-promise { color: var(--accent); }
-@media (max-width: 850px) { .start-grid { grid-template-columns: 1fr; } .start-grid article { padding: 24px 24px; } }
 
 /* Launch readiness: breadcrumbs, FAQ, 404, thank-you page, mobile contact bar, consent. */
 .breadcrumbs { margin-bottom: 32px; font-size: 12px; line-height: 16px; color: var(--muted); }
@@ -2184,7 +2178,4 @@ main p { max-width: 65ch; }
   .faq-item { grid-template-columns: 1fr; gap: 8px; }
 }
 
-/* Start options: both actions sit on the same line at the bottom of their cards. */
-.start-grid .button { margin-top: auto; }
-.start-grid .form-note { margin: 0; }
 @media (max-width: 640px) { .deliverables-grid { grid-template-columns: 1fr; } }
