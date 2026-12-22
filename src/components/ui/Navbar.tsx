@@ -44,6 +44,11 @@ export default function Navbar({ active }: { active?: string }) {
         <Link href="/" className="wordmark" aria-label="NexoVibe — Início">
           <span className="brand-symbol" aria-hidden="true">
             N<span>↗</span>
+            <svg className="brand-hat" viewBox="3 1 16 12" focusable="false">
+              <path d="M4.5 9.5C5.5 5 8.5 2.2 12.5 2.2C15.6 2.2 17.4 4.4 17 7.6L15.6 9.5Z" fill="#E11D2E" />
+              <circle cx="17.2" cy="8.2" r="1.8" fill="#FFFFFF" />
+              <rect x="3.5" y="8.6" width="13" height="3.6" rx="1.8" fill="#FFFFFF" />
+            </svg>
           </span>
           NexoVibe<span className="wordmark-dot">.</span>
         </Link>
