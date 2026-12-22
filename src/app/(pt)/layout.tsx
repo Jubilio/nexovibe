@@ -6,6 +6,7 @@ import Background3D from "@/components/ui/Background3D";
 import Analytics from "@/components/ui/Analytics";
 import MobileCta from "@/components/ui/MobileCta";
 import JsonLd from "@/components/ui/JsonLd";
+import SeasonalIcon from "@/components/ui/SeasonalIcon";
 import { contactEmail, contactPhone } from "@/lib/contact";
 import "../globals.css";
 import "@/app/nexovibe.css";
@@ -46,8 +47,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-MZ" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="pt-MZ" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body className="antialiased">
+        <SeasonalIcon />
         <Background3D />
         {children}
         <MobileCta />
