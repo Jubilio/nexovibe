@@ -586,7 +586,6 @@
   "Tratamos o ficheiro como confidencial. Não envie dados de inquiridos.": "We treat the file as confidential. Do not send respondent data.",
   "Piloto · Preço fechado": "Pilot · Fixed price",
   "Comece com um piloto de preço fechado.": "Start with a pilot at a fixed price.",
-  "Um questionário KoboToolbox testado, a recolha validada e um mapa ou dashboard com os primeiros indicadores. O preço e as entregas ficam acordados antes de começar.": "A tested KoboToolbox questionnaire, validated collection and a map or dashboard with the first indicators. Price and deliverables are agreed before we start.",
   "Se o questionário não passar nos testes acordados, corrigimos sem custo adicional.": "If the questionnaire fails the agreed tests, we fix it at no extra cost.",
   "Pedir o piloto ↗": "Request the pilot ↗",
   "A página que procura não existe ou mudou de endereço.": "The page you are looking for does not exist or has moved.",
@@ -741,7 +740,7 @@
   "Portfólio": "Portfolio",
   "Projectos em destaque": "Featured projects",
   "Detalhes adicionais": "Additional details",
-  "O que inclui": "What's included",
+  "O que inclui": "What it includes",
   "Do terreno ao relatório": "From field to report",
   "Vamos conversar": "Get in touch",
   "Destaques": "Highlights",
@@ -752,5 +751,11 @@
   "Já trabalhou connosco?": "Have we worked together?",
   "Conte-nos o que mudou no seu projecto. Só publicamos o seu testemunho com a sua autorização.": "Tell us what changed in your project. We only publish your testimonial with your permission.",
   "Partilhar experiência": "Share your experience",
-  "mailto:nexovibecontact@gmail.com?subject=Testemunho%20NexoVibe": "mailto:nexovibecontact@gmail.com?subject=NexoVibe%20testimonial"
+  "mailto:nexovibecontact@gmail.com?subject=Testemunho%20NexoVibe": "mailto:nexovibecontact@gmail.com?subject=NexoVibe%20testimonial",
+  "O preço e as entregas ficam acordados antes de começar.": "Price and deliverables are agreed before we start.",
+  "Um questionário KoboToolbox testado": "A tested KoboToolbox questionnaire",
+  "A recolha validada": "Validated data collection",
+  "Um mapa ou dashboard com os primeiros indicadores": "A map or dashboard with the first indicators",
+  "Pausar animação": "Pause animation",
+  "Retomar animação": "Resume animation"
 }

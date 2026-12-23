@@ -25,8 +25,19 @@ function ringPoints(count: number, radius: number): Point[] {
   return points
 }
 
-export default function Background3DCanvas() {
+export default function Background3DCanvas({ paused = false }: { paused?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const pausedRef = useRef(paused)
+  const controlRef = useRef<{ start: () => void; stop: () => void } | null>(null)
+
+  // Pausing keeps the current frame on screen and stops the animation loop.
+  useEffect(() => {
+    pausedRef.current = paused
+    const control = controlRef.current
+    if (!control) return
+    control.stop()
+    control.start()
+  }, [paused])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -119,7 +130,7 @@ export default function Background3DCanvas() {
     }
 
     const start = () => {
-      if (reduced || document.hidden) { running = false; draw(0); return }
+      if (reduced || pausedRef.current || document.hidden) { running = false; if (!pausedRef.current) draw(0); return }
       if (running) return
       running = true
       last = 0
@@ -138,6 +149,8 @@ export default function Background3DCanvas() {
     }
 
     resize()
+    controlRef.current = { start, stop }
+    if (pausedRef.current) draw(0)
     start()
     canvas.classList.add('is-ready')
     window.addEventListener('resize', onResize)
@@ -146,6 +159,7 @@ export default function Background3DCanvas() {
     motion.addEventListener?.('change', onMotion)
 
     return () => {
+      controlRef.current = null
       stop()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVisibility)

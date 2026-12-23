@@ -57,7 +57,7 @@
   html[data-theme=light] body :is(.button-primary,.project-filters button[aria-pressed=true],.skip-link) {background:#006952;color:white;border-color:#006952}
   html[data-theme=light] :is(.direct-contact>a:not(.button),.text-link:hover,.demo-steps summary span,.service-top,.nv-review:hover,.brand-monogram,.desktop-nav a:hover,.nv-copy .eyebrow,.contact-section .eyebrow) {color:var(--accent)}
   html[data-theme=light] :is(.expertise-section,.contact-section,.tag-list span,.deliverables-section,.service-card:last-child) {background:#eaf3f5}
-  html[data-theme=light] :is(.contact-form-panel,.start-grid article,.demo-steps details,.deliverables-grid article,.proof-grid article,.expertise-section .service-card,.nv-service,.contact-form-panel input,.contact-form-panel textarea,.contact-form-panel select) {
+  html[data-theme=light] :is(.contact-form-panel,.demo-steps details,.deliverables-grid article,.proof-grid article,.expertise-section .service-card,.nv-service,.contact-form-panel input,.contact-form-panel textarea,.contact-form-panel select) {
     background:white;color:var(--text);border-color:var(--border);box-shadow:none
   }
   html[data-theme=light] .project-info {--project-accent:#006952}

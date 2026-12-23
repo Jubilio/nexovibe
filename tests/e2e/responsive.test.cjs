@@ -203,3 +203,41 @@ if (!production) test('testimonial invitation, accessible motion and localised e
     }
   } finally {await page.close();}
 });
+if (!production) test('pilot contrast, project loading and animation controls across themes', async()=>{
+  const page=await browser.newPage({colorScheme:'light',reducedMotion:'no-preference',viewport:{width:390,height:844}});
+  try {
+    const toggle=page.locator('.motion-toggle');
+    const theme=page.locator('.theme-toggle');
+    const loading=()=>page.locator('.project-card img').evaluateAll(images=>images.map(image=>image.loading));
+    for(const path of ['/','/en']){
+      await page.goto(base+path,{waitUntil:'networkidle'});
+      const images=await loading();
+      assert.ok(images.length>0 && images.every(value=>value==='lazy'));
+      const heading=page.locator('#pilot-heading');
+      assert.match(await heading.innerText(),path==='/'?/preço fechado/i:/fixed price/i);
+      const band=page.locator('.pilot-band');
+      for(const expected of ['light','dark']){
+        assert.equal(await page.locator('html').getAttribute('data-theme'),expected);
+        assert.equal(await band.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(100, 245, 196)');
+        assert.equal(await heading.evaluate(el=>getComputedStyle(el).color),'rgb(5, 34, 28)');
+        await theme.click();
+      }
+    }
+    await page.goto(base+'/en/portfolio',{waitUntil:'networkidle'});
+    assert.deepEqual((await loading()).slice(0,2),['eager','eager']);
+    assert.equal(await toggle.count(),0);
+    await theme.click();
+    await page.getByRole('button',{name:'Pause animation'}).click();
+    await page.reload({waitUntil:'networkidle'});
+    await page.getByRole('button',{name:'Resume animation'}).waitFor();
+    assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+    await toggle.click();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await toggle.waitFor({state:'hidden'});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await toggle.waitFor({state:'visible'});
+    await theme.click();
+    await toggle.waitFor({state:'hidden'});
+    assert.equal(await page.locator('.bg-3d').count(),0);
+  } finally {await page.close();}
+});

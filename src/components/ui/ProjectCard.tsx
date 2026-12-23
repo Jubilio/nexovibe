@@ -3,11 +3,11 @@ import { Project } from "@/lib/data";
 import ProjectArtwork from "./ProjectArtwork";
 export default function ProjectCard({
   project,
-  index,
+  eager = false,
   headingLevel = "h3",
 }: {
   project: Project;
-  index: number;
+  eager?: boolean;
   headingLevel?: "h2" | "h3";
 }) {
   const Heading = headingLevel;
@@ -20,7 +20,7 @@ export default function ProjectCard({
         rel="noopener noreferrer"
         aria-label={`Explorar ${project.title} (abre noutro separador)`}
       >
-        <ProjectArtwork project={project} eager={index < 2} />
+        <ProjectArtwork project={project} eager={eager} />
         <span className="project-image-caption">
           {project.image.caption}<span aria-hidden="true">↗</span>
         </span>
