@@ -127,7 +127,18 @@ if (!production) for (const prefix of ['', '/en']) test('NexoVibe 2.0 interactio
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   try {
     await page.goto(base+prefix+'/',{waitUntil:'networkidle'});
-    assert.equal((await page.locator('#hero-title').innerText()).trim().split('\n')[0].trim(),prefix?'Field data.':'Dados de campo.');
+    assert.equal((await page.locator('#hero-title').innerText()).trim().split('\n')[0].trim(),prefix?'The landscape':'O território');
+    assert.match(await page.locator('#field-title').innerText(),prefix?/Field data\./:/Dados de campo\./);
+    const globe=page.locator('.nv-globe canvas');
+    const snapshot=()=>globe.evaluate(el=>el.toDataURL());
+    const original=await snapshot();
+    assert.equal(await page.locator('.nv-pause').count(),0);
+    await page.getByRole('button',{name:prefix?'Rotate right':'Rodar para a direita'}).press('Enter');
+    assert.ok((await snapshot())!==original, "keyboard rotation changes the globe");
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.getByRole('button',{name:prefix?'Pause animation':'Pausar animação'}).click();
+    await page.reload({waitUntil:'networkidle'});
+    assert.equal(await page.locator('.nv-pause').innerText(),prefix?'Resume animation':'Retomar animação');
     assert.equal(await page.locator('.nv-geo img').evaluate(el=>el.naturalWidth>0),true);
     for(const [city,total] of [['Beira','348'],['Maputo','488'],['Pemba','412']]){
       const pin=page.getByRole('button',{name:city,exact:true});

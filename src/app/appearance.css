@@ -42,7 +42,9 @@
     background:var(--background);color:var(--text);
   }
   html[data-theme=light] .bg-3d {display:none}
-  html[data-theme=light] .nv-home {background:radial-gradient(ellipse 52% 560px at 82% 180px,#d9f3ef,transparent)}
+  html[data-theme=light] .nv-intro {--accent:#3949ba}
+  html[data-theme=light] body .nv-intro .button-primary {color:white;background:var(--accent);border-color:var(--accent)}
+  html[data-theme=light] .nv-home {background:radial-gradient(ellipse 52% 560px at 82% 180px,#d6e2ff,transparent)}
   html[data-theme=light] :is(.nv-panel,.project-visual) {
     --accent:#64f5c4;--text:#f1f7fa;--muted:#afc0cb;color:var(--text);color-scheme:dark;
   }

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   ...shareMetadata("/", "NexoVibe — Dados, GIS & Software", "Recolha de dados de campo, mapas e dashboards de monitoria para ONGs, agências e equipas de investigação em Moçambique.", "home"), alternates: localeAlternates("/" ) };
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
-import HeroSection from "@/components/sections/HeroSection";
+import HeroSection, { FieldSection } from "@/components/sections/HeroSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import ServicesSection from "@/components/sections/ServicesSection";
 import StartSection from "@/components/sections/StartSection";
@@ -27,6 +27,7 @@ export default function HomePage() {
           <a href="#revisao"><strong>48 h</strong> Revisão gratuita de XLSForm</a>
           <a href="#contacto"><strong>1</strong> Dia útil para responder</a>
         </div>
+        <FieldSection />
         <ServicesSection />
         <ProjectsSection />
         <ProofSection />
