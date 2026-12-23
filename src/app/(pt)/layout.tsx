@@ -10,6 +10,7 @@ import SeasonalIcon from "@/components/ui/SeasonalIcon";
 import { contactEmail, contactPhone } from "@/lib/contact";
 import "../globals.css";
 import "@/app/nexovibe.css";
+import "@/app/appearance.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nexovibe.netlify.app"),
@@ -48,6 +49,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-MZ" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `(function(){
+          var theme;
+          try { theme = localStorage.getItem("nexovibe-theme"); } catch {}
+          document.documentElement.dataset.theme = theme === "light" || theme === "dark"
+            ? theme : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        })();` }} />
+      </head>
       <body className="antialiased">
         <SeasonalIcon />
         <Background3D />

@@ -158,3 +158,48 @@ if (!production) for (const prefix of ['', '/en']) test('NexoVibe 2.0 interactio
     assert.equal(await deadline.inputValue(),'2027');
   } finally {await page.close();}
 });
+
+if (!production) test('theme follows the system until chosen and persists across locales',async()=>{
+  const page=await browser.newPage({colorScheme:'dark',viewport:{width:320,height:830}});
+  try {
+    await page.goto(base+'/',{waitUntil:'networkidle'});
+    const theme=()=>page.locator('html').getAttribute('data-theme');
+    assert.equal(await theme(),'dark');
+    await page.emulateMedia({colorScheme:'light'});
+    await page.waitForSelector('html[data-theme="light"]');
+    const light=await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
+    await page.getByRole('button',{name:'Activar modo escuro'}).click();
+    assert.equal(await theme(),'dark');
+    assert.notEqual(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),light);
+    await page.reload({waitUntil:'networkidle'});
+    assert.equal(await theme(),'dark');
+    await page.goto(base+'/en',{waitUntil:'networkidle'});
+    assert.equal(await theme(),'dark');
+    await page.getByRole('button',{name:'Switch to light mode'}).click();
+    assert.equal(await theme(),'light');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=320));
+    for(const width of [360,390,768,1101,1280]){
+      await page.setViewportSize({width,height:850});
+      const fits=await page.locator('.nav-inner').evaluate(el=>el.scrollWidth<=el.clientWidth+1);
+      assert.ok(fits,'navigation at '+width);
+    }
+  } finally {await page.close();}
+});
+
+if (!production) test('testimonial invitation, accessible motion and localised email links',async()=>{
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  try {
+    for(const path of ['/','/en']){
+      await page.goto(base+path,{waitUntil:'networkidle'});
+      const section=page.locator('#testemunhos');
+      assert.ok(await section.isVisible());
+      assert.match(await section.locator('a.button').getAttribute('href'),/^mailto:nexovibecontact@gmail\.com\?subject=/);
+      assert.equal((await section.locator('.eyebrow').innerText()).trim().toLowerCase(),path==='/'?'testemunhos':'testimonials');
+      const animation=()=>page.locator('.nv-chart polyline').evaluate(el=>getComputedStyle(el).animationName);
+      assert.equal(await animation(),'none');
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      assert.equal(await animation(),'nv-trace');
+      await page.emulateMedia({reducedMotion:'reduce'});
+    }
+  } finally {await page.close();}
+});

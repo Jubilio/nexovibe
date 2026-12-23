@@ -14,3 +14,8 @@
 @media (max-width: 1100px) { .hero { gap: 40px; }.request { gap: 40px; }.package { padding: 24px; }.price { font-size: 30px; line-height: 36px; } }
 @media (max-width: 800px) { .hero { grid-template-columns: 1fr; padding-top: 48px; }.art { max-width: 480px; width: 100%; margin-inline: auto; min-height: 480px; }.packages { grid-template-columns: 1fr; }.request { grid-template-columns: 1fr; }.steps { grid-template-columns: 1fr 1fr; }.section { padding-block: 48px; }.hero h1 { font-size: var(--heading-1-size); line-height: var(--heading-1-lh); } }
 @media (max-width: 450px) { .steps { grid-template-columns: 1fr; }.art { padding-inline: 24px; }.paper { transform: rotate(-3deg); }.hero { padding-bottom: 48px; }.lead { font-size: 16px; line-height: 24px; } }
+
+:global(html[data-theme="light"]) .page { --accent: #85401c; }
+:global(html[data-theme="light"]) .selected { background:#fff3e6; }
+:global(html[data-theme="light"]) .notice { background:#fff3e6; color:#703911; border-color:#cda887; }
+:global(html[data-theme="light"]) .package li { color:var(--muted); }

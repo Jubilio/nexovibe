@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 const links = [
@@ -67,6 +68,7 @@ export default function Navbar({ active }: { active?: string }) {
           {active === "/convites" ? "Pedir convite" : "Solicitar proposta"} <span aria-hidden="true">↗</span>
         </a>
         <LanguageSwitcher />
+        <ThemeToggle />
         <button
           ref={menuButton}
           className="menu-toggle"
