@@ -4,30 +4,47 @@ const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const {chromium}=require('playwright');
 const production=process.env.NEXOVIBE_PRODUCTION_TEST === '1';
-const port=3107, base=production ? 'https://nexovibe.netlify.app' : `http://localhost:${port}`;
+const port=3107, base=production ? 'https://nexovibe.netlify.app' : `http://127.0.0.1:${port}`;
 const pages=['/','/sobre','/portfolio','/portfolio/xlsform-translator','/formacao','/convites','/privacidade','/relatorio-exemplo','/xlsform-translator/user-guide','/en','/en/portfolio','/en/convites'];
 const widths=[360,768,1440];
 let server, browser;
 before(async()=>{
   if(!production){
-  server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p',String(port)],{stdio:'ignore'});
-  for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{} await new Promise(r=>setTimeout(r,500));}
+    server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)],{stdio:'inherit'});
+    const deadline=Date.now()+120_000;
+    for (;;) {
+      if (server.exitCode !== null) throw new Error(`Next.js exited with code ${server.exitCode}`);
+      if (Date.now() >= deadline) throw new Error(`Next.js did not become ready at ${base}`);
+      try {
+        const response=await fetch(base,{signal:AbortSignal.timeout(10_000)});
+        await response.arrayBuffer();
+        if (response.ok) break;
+      } catch (error) {
+        if (error.cause?.code !== 'ECONNREFUSED' && error.name !== 'TimeoutError') throw error;
+      }
+      await new Promise(resolve=>setTimeout(resolve,500));
+    }
   }
   browser=await chromium.launch();
 });
 after(async()=>{await browser?.close();server?.kill();});
-for(const width of widths) test(`no page scrolls sideways at ${width}px`,async()=>{
+for(const width of widths) test(`no page scrolls sideways at ${width}px`,async t=>{
   const context=await browser.newContext({viewport:{width,height:900},isMobile:width<1000,hasTouch:width<1000});
+  t.after(()=>context.close());
   const page=await context.newPage();
   const wide=[];
   for(const path of pages){
-    const response=await page.goto(base+path,{waitUntil:'networkidle'});
+    // Measure rendered content independently of prefetches and other background traffic.
+    const response=await page.goto(base+path,{waitUntil:'load',timeout:90_000});
     assert.equal(response.status(),200,path);
-    assert.ok(await page.locator('main').count(),path);
-    const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
+    await page.locator('main').first().waitFor({state:'visible'});
+    const scrollWidth=await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return document.documentElement.scrollWidth;
+    });
     if(scrollWidth>width) wide.push(`${path} (${scrollWidth}px)`);
   }
-  await context.close();
   assert.deepEqual(wide,[],`pages wider than ${width}px`);
 });
 test('mobile menu opens, closes on Escape and on a tap outside',async()=>{
